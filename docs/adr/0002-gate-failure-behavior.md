@@ -14,6 +14,8 @@ side. The defaults below are unsafe for releases that break this.
    already passed stay on the new version until a person decides.
 2. **Three verdicts:** a gate is Pass, Fail or Unknown (no data, query error, NaN).
    Unknown never promotes and never rolls back. It restarts the bake timer.
+   Across a stage's gates, one Fail wins over any Unknown, so a breach that was
+   measured is acted on. A stage with no results is Unknown.
 3. **Unknown past a deadline:** mark the rollout as needing attention and keep retrying.
 4. **Unhealthy workload:** if the Deployment exceeds its progress deadline, roll
    back, with or without metrics.
