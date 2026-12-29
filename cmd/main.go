@@ -85,6 +85,8 @@ func main() {
 		Development: true,
 	}
 	opts.BindFlags(flag.CommandLine)
+	var prometheusURL string
+	flag.StringVar(&prometheusURL, "prometheus-url", "http://prometheus:9090", "Prometheus server that gates query.")
 	flag.Parse()
 
 	ctrl.SetLogger(zap.New(zap.UseFlagOptions(&opts)))
@@ -180,12 +182,18 @@ func main() {
 		os.Exit(1)
 	}
 
+	querier, err := gate.NewPrometheus(prometheusURL)
+	if err != nil {
+		setupLog.Error(err, "Failed to create Prometheus client")
+		os.Exit(1)
+	}
+
 	if err := (&controller.RolloutReconciler{
 		Client: mgr.GetClient(),
 		Scheme: mgr.GetScheme(),
 
 		Clusters: cluster.SecretProvider{Reader: mgr.GetAPIReader()},
-		Metrics:  gate.NoData{}, // TODO: replace with a Prometheus client
+		Metrics:  querier,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "Failed to create controller", "controller", "rollout")
 		os.Exit(1)
