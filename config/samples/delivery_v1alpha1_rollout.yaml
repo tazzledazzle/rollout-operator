@@ -1,0 +1,22 @@
+apiVersion: delivery.example.com/v1alpha1
+kind: Rollout
+metadata:
+  name: rollout-sample
+spec:
+  image: registry.example.com/web:v2
+  stages:
+    - name: cluster-a
+      target: {kubeconfigSecret: cluster-a, namespace: web, deployment: web, container: app}
+      bakeTime: 10m
+      gates:
+        - name: error-ratio
+          query: sum(rate(http_requests_total{cluster="a",code=~"5.."}[5m])) / sum(rate(http_requests_total{cluster="a"}[5m]))
+          max: "0.01"
+    - name: cluster-b
+      target: {kubeconfigSecret: cluster-b, namespace: web, deployment: web, container: app}
+      bakeTime: 30m
+      requireApproval: true
+      gates:
+        - name: error-ratio
+          query: sum(rate(http_requests_total{cluster="b",code=~"5.."}[5m])) / sum(rate(http_requests_total{cluster="b"}[5m]))
+          max: "0.02"
