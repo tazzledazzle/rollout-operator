@@ -1,0 +1,9 @@
+name: fail-on-purpose
+on: pull_request
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "ERROR: could not resolve dependency com.example:missing:1.0"
+          exit 1
